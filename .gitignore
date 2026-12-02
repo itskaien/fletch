@@ -69,10 +69,15 @@ web_modules/
 .env
 .env.*
 !.env.example
+.env.local
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
 .parcel-cache
+cache/
+artifacts/
+broadcast/
+.DS_Store
 
 # Next.js build output
 .next

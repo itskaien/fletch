@@ -1,0 +1,28 @@
+{
+  "name": "fletch",
+  "version": "1.0.0",
+  "description": "Pay and get paid with real Stock Tokens on Robinhood Chain.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itskaien/fletch.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/itskaien/fletch/issues"
+  },
+  "homepage": "https://github.com/itskaien/fletch#readme",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
