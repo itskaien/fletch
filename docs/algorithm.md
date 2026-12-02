@@ -46,6 +46,7 @@
 7. Smart Contracts: Testing & Deployment:
 
 - Write Foundry tests for invoice creation, payment, and multiplier math.
+  (test on anvil locally fisrt)
 - Deploy `FletchRouter` to Robinhood Testnet using `forge create`.
 
 8. Backend: API Setup:
