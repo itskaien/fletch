@@ -66,15 +66,16 @@ contract FletchRouter {
 
         if (invoice.merchant == address(0)) revert InvoiceDoesNotExist();
         if (invoice.isPaid) revert InvoiceAlreadyPaid();
-        if (amount == 0) revert InvalidAmount();
-        if (tokenAddress == address(0)) revert InvalidToken(); // Add zero check
-
+        if (tokenAddress == address(0)) revert InvalidToken();
         
+        if (amount != invoice.amountUSD) revert InvalidAmount(); 
+
         invoice.isPaid = true;
 
-        
         if (invoice.autoConvert) {
-            emit MockSwapExecuted(invoiceId, tokenAddress, amount);
+            // Fix: Emit the merchant amount, not the total amount, since fee is deducted
+            uint256 fee = (amount * feeBps) / 10000;
+            emit MockSwapExecuted(invoiceId, tokenAddress, amount - fee);
         }
         emit InvoicePaid(invoiceId, msg.sender, tokenAddress, amount, invoice.autoConvert);
 

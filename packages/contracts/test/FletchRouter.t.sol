@@ -48,4 +48,21 @@ contract FletchRouterTest is Test {
         (, , bool isPaid, ) = router.invoices(invoiceId);
         assertTrue(isPaid, "Invoice should be marked as paid");
     }
+
+        function test_RevertIf_PayingWrongAmount() public {
+        // 1. Merchant creates an invoice for $100
+        vm.startPrank(merchant);
+        uint256 invoiceId = router.createInvoice(100 * 10**18, true);
+        vm.stopPrank();
+
+        // 2. Buyer approves the router
+        vm.startPrank(buyer);
+        token.approve(address(router), 100 * 10**18);
+
+        // 3. Buyer tries to pay only $1 for a $100 invoice
+        // We expect this to revert with InvalidAmount
+        vm.expectRevert(FletchRouter.InvalidAmount.selector);
+        router.payInvoice(invoiceId, address(token), 1 * 10**18);
+        vm.stopPrank();
+    }
 }
