@@ -21,7 +21,7 @@ export function startIndexer() {
     eventName: "InvoicePaid",
     onLogs: async (logs) => {
       for (const log of logs) {
-        const { invoiceId, payer } = log.args;
+        const { invoiceId, payer, token } = log.args;
 
         if (invoiceId === undefined) continue;
 
@@ -30,15 +30,35 @@ export function startIndexer() {
             `Payment detected for Invoice #${invoiceId} from ${payer}`,
           );
 
-          await prisma.invoice.update({
+          const updatedInvoice = await prisma.invoice.update({
             where: { invoiceId: invoiceId.toString() },
             data: {
               isPaid: true,
               txHash: log.transactionHash,
             },
+            include: { merchant: true },
           });
 
           console.log(`Database updated for Invoice #${invoiceId}`);
+
+          // Webhook Logic
+          if (updatedInvoice.merchant.webhook) {
+            console.log(
+              `Sending webhook to ${updatedInvoice.merchant.webhook}`,
+            );
+
+            fetch(updatedInvoice.merchant.webhook, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                event: "invoice.paid",
+                invoiceId: invoiceId.toString(),
+                txHash: log.transactionHash,
+                tokenUsed: token,
+                amountUSD: updatedInvoice.amountUSD,
+              }),
+            }).catch((err) => console.error("Webhook failed:", err));
+          }
         } catch (error) {
           console.error("Failed to update database:", error);
         }
