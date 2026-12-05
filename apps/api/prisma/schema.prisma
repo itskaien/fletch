@@ -1,0 +1,28 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Merchant {
+  id        String    @id @default(uuid())
+  address   String    @unique
+  webhook   String?
+  invoices  Invoice[]
+  createdAt DateTime  @default(now())
+}
+
+model Invoice {
+  id        Int       @id @default(autoincrement())
+  invoiceId String    @unique // The ID from the smart contract
+  merchant  Merchant  @relation(fields: [merchantId], references: [id])
+  merchantId String
+  amountUSD String
+  isPaid    Boolean   @default(false)
+  autoConvert Boolean @default(false)
+  txHash    String?
+  createdAt DateTime  @default(now())
+}
